@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controle de Horário & Banco de Horas</title>
+  <!-- EmailJS Integration -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script type="text/javascript">
+    (function(){
+      emailjs.init({
+        publicKey: "YOUR_PUBLIC_KEY", // Substitua pela sua Public Key do EmailJS
+      });
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -444,6 +453,9 @@
     .cal-card.empty { background: transparent; border: 1px dashed rgba(255, 255, 255, 0.05); cursor: default; }
     .cal-card.is-weekend { border-color: rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.1); }
     .cal-card.is-vacation { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); }
+    .cal-card.is-absent { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.1); }
+    .cal-card.is-holiday { border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.1); }
+    .cal-card.has-alert { border-color: rgba(239, 68, 68, 0.8) !important; background: rgba(239, 68, 68, 0.15) !important; box-shadow: 0 0 12px rgba(239,68,68,0.3); }
     .cal-day-number { font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
     .cal-hours-badge { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
     .cal-time-summary { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
@@ -640,6 +652,168 @@
       .top-nav, .toolbar-card, .action-buttons, .view-switch, .modal-backdrop, .lock-screen-backdrop, .theme-modal-backdrop { display: none !important; }
       .app-locked { filter: none !important; }
     }
+  
+    /* --- Novos Estilos Estilo Google --- */
+    .google-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      width: 100%;
+      max-width: 448px;
+      padding: 48px 40px 36px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      position: relative;
+    }
+    
+    [data-theme="light"] .google-card {
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid #dadce0;
+    }
+
+    .google-logo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    
+    .google-logo span {
+      background: linear-gradient(135deg, #4285F4, #34A853, #FBBC05, #EA4335);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-left: 8px;
+    }
+
+    .google-title {
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 8px;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .google-subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    .google-input-group {
+      position: relative;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .google-input {
+      width: 100%;
+      padding: 13px 15px;
+      font-size: 1rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    
+    [data-theme="light"] .google-input {
+      border: 1px solid #dadce0;
+      background: #ffffff;
+      color: #202124;
+    }
+
+    .google-input:focus {
+      border-color: #1a73e8;
+      box-shadow: inset 0 0 0 1px #1a73e8;
+    }
+
+    .google-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 24px;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s, box-shadow 0.2s;
+      color: #fff;
+      background: #1a73e8;
+    }
+
+    .google-btn:hover {
+      background: #1b66c9;
+      box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+    }
+    
+    .google-btn:active {
+      background: #1967d2;
+    }
+    
+    .google-btn-secondary {
+      background: transparent;
+      color: #1a73e8;
+      padding: 10px 8px;
+    }
+    
+    .google-btn-secondary:hover {
+      background: rgba(26, 115, 232, 0.04);
+      box-shadow: none;
+    }
+
+    .google-checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      margin-top: 8px;
+      text-align: left;
+    }
+
+    .google-checkbox-group label {
+      font-size: 0.875rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .google-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+    }
+
+    @media (max-width: 480px) {
+      .google-card {
+        padding: 32px 24px 24px;
+        border: none;
+        box-shadow: none;
+        background: transparent;
+      }
+      [data-theme="light"] .google-card {
+        background: transparent;
+        border: none;
+      }
+      .lock-screen-backdrop {
+        background: var(--bg-main) !important;
+      }
+      .google-actions {
+        flex-direction: column-reverse;
+        gap: 16px;
+        align-items: stretch;
+      }
+      .google-btn-secondary {
+        text-align: center;
+      }
+    }
+    
   </style>
 </head>
 <body>
@@ -669,30 +843,136 @@
     </div>
   </div>
 
-  <!-- Lock Screen Overlay -->
-  <div class="lock-screen-backdrop" id="lockScreen">
-    <div class="lock-card recurso-luz" id="lockCard">
-      <div class="lock-icon">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+  
+  <!-- Register Screen Overlay -->
+  <div class="lock-screen-backdrop" id="registerScreen" style="display: none; opacity: 0;">
+    <div class="google-card" id="registerCard">
+      <div class="google-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span>Controle de Horário</span>
       </div>
-      <h2>Acesso Restrito</h2>
-      <p>Digite a sua senha criptografada para desbloquear o sistema.</p>
+      <h2 class="google-title">Criar sua Conta</h2>
+      <p class="google-subtitle">Insira um e-mail e uma senha forte</p>
+
+      <form onsubmit="registerUser(event)">
+        <div class="google-input-group">
+          <input type="email" id="regEmailInput" class="google-input" placeholder="E-mail ou telefone" required autocomplete="username">
+        </div>
+        <div class="google-input-group" style="margin-bottom: 8px;">
+          <input type="password" id="regPassInput" class="google-input" placeholder="Senha" required maxlength="16" autocomplete="new-password">
+        </div>
+        <div class="google-input-group">
+          <input type="password" id="regConfirmPassInput" class="google-input" placeholder="Confirmar" required maxlength="16" autocomplete="new-password">
+        </div>
+        
+        <div style="font-size: 0.75rem; color: var(--text-muted); text-align: left; margin-bottom: 16px;">
+          🔒 Mín: 1 letra maiúscula e 1 caractere especial.
+        </div>
+
+        <div class="lock-error" id="regErrorMsg" style="text-align: left;"></div>
+
+        <div class="google-actions">
+          <button type="button" class="google-btn google-btn-secondary" onclick="document.getElementById('registerScreen').style.display='none'; showLoginScreen();">Faça login em vez disso</button>
+          <button type="submit" class="google-btn">Próxima</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    <!-- Recovery Screen Overlay -->
+    <div class="lock-screen-backdrop" id="recoveryScreen" style="display: none; opacity: 0;">
+      <div class="google-card" id="recoveryCard">
+        <div class="google-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Controle de Horário</span>
+        </div>
+        <h2 class="google-title">Recuperação de Senha</h2>
+        <p class="google-subtitle">Digite seu e-mail para receber o link</p>
+  
+        <form onsubmit="sendRecoveryEmail(event)">
+          <div class="google-input-group">
+            <input type="email" id="recoveryEmailInput" class="google-input" placeholder="E-mail cadastrado" required autocomplete="username">
+          </div>
+          
+          <div class="lock-error" id="recoveryErrorMsg" style="text-align: left;">
+            ❌ E-mail incorreto.
+          </div>
+  
+          <div class="google-actions">
+            <button type="button" class="google-btn google-btn-secondary" onclick="document.getElementById('recoveryScreen').style.display='none'; showLoginScreen();">Voltar</button>
+            <button type="submit" class="google-btn">Enviar Link</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  
+    <!-- Reset Password Overlay -->
+    <div class="lock-screen-backdrop" id="resetPasswordScreen" style="display: none; opacity: 0;">
+      <div class="google-card" id="resetPasswordCard">
+        <div class="google-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Controle de Horário</span>
+        </div>
+        <h2 class="google-title">Nova Senha</h2>
+        <p class="google-subtitle">Crie uma nova senha de acesso</p>
+  
+        <form onsubmit="resetPassword(event)">
+          <div class="google-input-group" style="margin-bottom: 8px;">
+            <input type="password" id="resetPassInput" class="google-input" placeholder="Nova Senha" required maxlength="16" autocomplete="new-password">
+          </div>
+          <div class="google-input-group">
+            <input type="password" id="resetConfirmPassInput" class="google-input" placeholder="Confirmar Nova Senha" required maxlength="16" autocomplete="new-password">
+          </div>
+          
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-align: left; margin-bottom: 16px;">
+            🛡️ Mín: 1 letra maiúscula e 1 caractere especial.
+          </div>
+
+          <div class="lock-error" id="resetErrorMsg" style="text-align: left;">
+            ❌ As senhas não coincidem.
+          </div>
+  
+          <div class="google-actions">
+            <button type="button" class="google-btn google-btn-secondary" onclick="window.location.href = window.location.pathname;">Cancelar</button>
+            <button type="submit" class="google-btn">Salvar Nova Senha</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Lock Screen Overlay -->
+    <div class="lock-screen-backdrop" id="lockScreen" style="display: none;">
+    <div class="google-card" id="lockCard">
+      <div class="google-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span>Controle de Horário</span>
+      </div>
+      <h2 class="google-title">Fazer login</h2>
+      <p class="google-subtitle">Use sua Conta do Sistema</p>
 
       <form onsubmit="unlockApp(event)">
-        <div class="pass-input-group">
-          <input type="password" id="unlockPassInput" placeholder="••••" autofocus maxlength="16">
+        <div class="google-input-group" id="loginEmailGroup">
+          <input type="email" id="unlockEmailInput" class="google-input" placeholder="E-mail ou telefone" autocomplete="username">
+        </div>
+        <div class="google-input-group" style="margin-bottom: 8px;">
+          <input type="password" id="unlockPassInput" class="google-input" placeholder="Digite sua senha" autofocus maxlength="16" autocomplete="current-password">
+        </div>
+        
+        <div class="google-checkbox-group" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+          <div>
+            <input type="checkbox" id="rememberMeCheckbox">
+            <label for="rememberMeCheckbox">Lembrar de mim</label>
+          </div>
+          <a href="#" onclick="showRecoveryScreen()" style="color: var(--accent-blue); font-size: 0.85rem; text-decoration: none; font-weight: 600;">Esqueceu a senha?</a>
         </div>
 
-        <div class="lock-error" id="lockErrorMsg">
-          ⚠️ Senha incorreta! Tente novamente.
+        <div class="lock-error" id="lockErrorMsg" style="text-align: left;">
+          ⚠️ Credenciais incorretas! Tente novamente.
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;">
-          🔓 Desbloquear Aplicação
-        </button>
-
-        <div style="margin-top: 14px; font-size: 0.78rem; color: var(--text-muted);">
-          💡 Senha padrão inicial: <strong>1234</strong> (Você pode alterar nas Configurações)
+        <div class="google-actions">
+          <button type="button" class="google-btn google-btn-secondary" onclick="document.getElementById('lockScreen').style.display='none'; document.getElementById('registerScreen').style.opacity='1'; document.getElementById('registerScreen').style.display='flex';">Criar conta</button>
+          <button type="submit" class="google-btn">Próxima</button>
         </div>
       </form>
     </div>
@@ -1310,12 +1590,136 @@
       edgeScrollAnimFrame = requestAnimationFrame(stepEdgeScroll);
     }
 
+    function isStrongPassword(pwd) {
+      const hasUpperCase = /[A-Z]/.test(pwd);
+      const hasSpecialChar = /[!@#$&*.,;]/.test(pwd);
+      return hasUpperCase && hasSpecialChar;
+    }
+
+    function showRecoveryScreen() {
+      document.getElementById('lockScreen').style.display = 'none';
+      document.getElementById('recoveryErrorMsg').style.display = 'none';
+      document.getElementById('recoveryEmailInput').value = '';
+      document.getElementById('recoveryScreen').style.display = 'flex';
+      setTimeout(() => {
+        document.getElementById('recoveryScreen').style.opacity = '1';
+      }, 10);
+    }
+
+    function sendRecoveryEmail(e) {
+      if (e) e.preventDefault();
+      const emailInput = document.getElementById('recoveryEmailInput').value;
+      
+      // Ocultar erros para evitar "enumeração de e-mail" (segurança)
+      // Se o e-mail não existir, simplesmente fingimos que enviamos.
+      if (emailInput === appSettings.email) {
+        const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        const expiry = Date.now() + 15 * 60 * 1000;
+        localStorage.setItem('recoveryToken', token);
+        localStorage.setItem('recoveryTokenExpiry', expiry.toString());
+        
+        const recoveryUrl = window.location.origin + window.location.pathname + "?recoveryToken=" + token;
+        
+        // Parâmetros do EmailJS
+        const serviceID = 'YOUR_SERVICE_ID'; // Substitua pelo seu Service ID
+        const templateID = 'YOUR_TEMPLATE_ID'; // Substitua pelo seu Template ID
+        
+        const templateParams = {
+            to_email: emailInput,
+            recovery_link: recoveryUrl
+        };
+        
+        // Envio do e-mail real via EmailJS
+        // Remova os comentários abaixo quando preencher os IDs acima:
+        /*
+        emailjs.send(serviceID, templateID, templateParams)
+          .then(function(response) {
+            console.log('E-mail enviado!', response.status, response.text);
+          }, function(error) {
+            console.log('Falha ao enviar e-mail...', error);
+          });
+        */
+      }
+      
+      alert("Se o e-mail informado estiver cadastrado, você receberá um link de recuperação em instantes.");
+      
+      document.getElementById('recoveryScreen').style.display = 'none';
+      showLoginScreen();
+    }
+
+    async function resetPassword(e) {
+      if (e) e.preventDefault();
+      const newPass = document.getElementById('resetPassInput').value;
+      const confirmPass = document.getElementById('resetConfirmPassInput').value;
+      const errElem = document.getElementById('resetErrorMsg');
+      
+      if (newPass !== confirmPass) {
+        errElem.textContent = "❌ As senhas não coincidem.";
+        errElem.style.display = 'block';
+        return;
+      }
+      
+      if (!isStrongPassword(newPass)) {
+        errElem.textContent = "❌ A senha deve conter pelo menos 1 letra maiúscula e 1 caractere especial.";
+        errElem.style.display = 'block';
+        return;
+      }
+      
+      appSettings.passwordHash = await sha256(newPass);
+      saveSettingsToStorage();
+      
+      localStorage.removeItem('recoveryToken');
+      localStorage.removeItem('recoveryTokenExpiry');
+      
+      alert("Senha redefinida com sucesso! Faça o login com a nova senha.");
+      window.location.href = window.location.pathname;
+    }
+
+    async function registerUser(e) {
+      if (e) e.preventDefault();
+      const email = document.getElementById('regEmailInput').value;
+      const pass = document.getElementById('regPassInput').value;
+      const confirmPass = document.getElementById('regConfirmPassInput').value;
+      const errElem = document.getElementById('regErrorMsg');
+
+      if (pass !== confirmPass) {
+        errElem.textContent = "⚠️ As senhas não coincidem.";
+        errElem.style.display = 'block';
+        return;
+      }
+      if (!isStrongPassword(pass)) {
+        errElem.textContent = "⚠️ A senha deve conter pelo menos 1 letra maiúscula e 1 caractere especial.";
+        errElem.style.display = 'block';
+        return;
+      }
+
+      appSettings.email = email;
+      appSettings.passwordHash = await sha256(pass);
+      saveSettingsToStorage();
+
+      document.getElementById('registerScreen').style.opacity = '0';
+      setTimeout(() => {
+        document.getElementById('registerScreen').style.display = 'none';
+        showLoginScreen();
+      }, 300);
+    }
+
     async function unlockApp(e) {
       if (e) e.preventDefault();
-      const input = document.getElementById('unlockPassInput').value;
-      const hashedInput = await sha256(input);
+      const emailInput = document.getElementById('unlockEmailInput').value;
+      const passInput = document.getElementById('unlockPassInput').value;
+      const hashedInput = await sha256(passInput);
 
-      if (hashedInput === appSettings.passwordHash) {
+      const isValidEmail = !appSettings.email || emailInput === appSettings.email;
+      const isValidPass = hashedInput === appSettings.passwordHash;
+
+      if (isValidEmail && isValidPass) {
+        const rememberMe = document.getElementById('rememberMeCheckbox').checked;
+        if (rememberMe) {
+          localStorage.setItem('controle_horario_remember', 'true');
+        } else {
+          localStorage.setItem('controle_horario_remember', 'false');
+        }
         isAuthenticated = true;
         document.getElementById('lockScreen').style.opacity = '0';
         setTimeout(() => {
@@ -1328,6 +1732,7 @@
         }
       } else {
         const errElem = document.getElementById('lockErrorMsg');
+        errElem.textContent = "⚠️ Credenciais incorretas! Tente novamente.";
         errElem.style.display = 'block';
         const cardElem = document.getElementById('lockCard');
         cardElem.classList.remove('shake');
@@ -1336,15 +1741,26 @@
       }
     }
 
-    function lockAppManual() {
-      isAuthenticated = false;
+    function showLoginScreen() {
       document.getElementById('unlockPassInput').value = '';
+      if (appSettings.email) {
+        document.getElementById('loginEmailGroup').style.display = 'block';
+        document.getElementById('unlockEmailInput').value = appSettings.email;
+      } else {
+        document.getElementById('loginEmailGroup').style.display = 'block'; // Always show in new layout
+      }
       document.getElementById('lockErrorMsg').style.display = 'none';
       document.getElementById('lockScreen').style.display = 'flex';
       setTimeout(() => {
         document.getElementById('lockScreen').style.opacity = '1';
       }, 10);
       document.getElementById('appContainer').classList.add('app-locked');
+    }
+
+    function lockAppManual() {
+      isAuthenticated = false;
+      localStorage.setItem('controle_horario_remember', 'false'); // Remove auto login on logout
+      showLoginScreen();
     }
 
     function applyTheme(theme) {
@@ -1367,6 +1783,44 @@
       applyTheme(theme);
       saveSettingsToStorage();
       document.getElementById('themeModal').classList.remove('active');
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get('recoveryToken');
+      if (token) {
+        const storedToken = localStorage.getItem('recoveryToken');
+        const tokenExpiry = localStorage.getItem('recoveryTokenExpiry');
+        
+        if (storedToken && storedToken === token && tokenExpiry && Date.now() < parseInt(tokenExpiry)) {
+          document.getElementById('lockScreen').style.display = 'none';
+          document.getElementById('registerScreen').style.display = 'none';
+          document.getElementById('resetPasswordScreen').style.display = 'flex';
+          setTimeout(() => {
+            document.getElementById('resetPasswordScreen').style.opacity = '1';
+          }, 10);
+          return;
+        } else {
+          alert("O link de recuperação é inválido ou expirou.");
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+      
+      if (localStorage.getItem('controle_horario_remember') === 'true' && appSettings.passwordHash !== DEFAULT_PASS_HASH) {
+        // Auto login if remembered
+        isAuthenticated = true;
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('appContainer').classList.remove('app-locked');
+        if (!appSettings.dontShowWelcome) {
+          openWelcomeLetter();
+        }
+      } else if (!appSettings.email && appSettings.passwordHash === DEFAULT_PASS_HASH) {
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('registerScreen').style.display = 'flex';
+        setTimeout(() => {
+          document.getElementById('registerScreen').style.opacity = '1';
+        }, 10);
+      } else {
+        showLoginScreen();
+      }
     }
 
     function loadSettings() {
@@ -1422,6 +1876,10 @@
       if (newPass) {
         if (newPass !== confirmPass) {
           alert("As senhas digitadas não coincidem. Tente novamente.");
+          return;
+        }
+        if (!isStrongPassword(newPass)) {
+          alert("A senha deve conter pelo menos 1 letra maiúscula e 1 caractere especial.");
           return;
         }
         appSettings.passwordHash = await sha256(newPass);
@@ -1492,8 +1950,12 @@
       const out2 = parseTimeMinutes(entry.out2);
 
       let total = 0;
-      if (in1 !== null && out1 !== null && out1 > in1) total += (out1 - in1);
-      if (in2 !== null && out2 !== null && out2 > in2) total += (out2 - in2);
+      if (in1 !== null && out2 !== null && out1 === null && in2 === null) {
+        if (out2 > in1) total += (out2 - in1);
+      } else {
+        if (in1 !== null && out1 !== null && out1 > in1) total += (out1 - in1);
+        if (in2 !== null && out2 !== null && out2 > in2) total += (out2 - in2);
+      }
       return total;
     }
 
@@ -1660,7 +2122,9 @@
 
         let justifyHtml = '';
         if (entry.justified) {
-          justifyHtml = `<span class="tag-justified" title="${(entry.justificationNotes || entry.notes || '').replace(/"/g, '&quot;')}">✅ ${entry.justificationReason || 'Justificado'} ${entry.allowAbatement ? '(Abonado)' : ''}</span>`;
+          const notesText = entry.justificationNotes || entry.notes || '';
+          const notesHtml = notesText ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; max-width: 200px; white-space: normal;">📝 ${notesText}</div>` : '';
+          justifyHtml = `<span class="tag-justified" title="${notesText.replace(/"/g, '&quot;')}">✅ ${entry.justificationReason || 'Justificado'} ${entry.allowAbatement ? '(Abonado)' : ''}</span>${notesHtml}`;
         } else {
           if (isEarlyExit || isIncompleteShift) {
             const earlyDesc = isEarlyOut1 ? `Saída antecipada de manhã (${entry.out1} < ${expectedOut1Str})` : (isEarlyOut2 ? `Saída antecipada à tarde (${entry.out2} < ${expectedOut2Str})` : `Jornada incompleta: trabalhado ${formatMinutesToHM(workedMin)} de ${formatMinutesToHM(expectedMin)} previstos`);
@@ -1826,9 +2290,16 @@
         const mExpIn2 = parseTimeMinutes(expectedIn2Str);
         const isLate = (entry.type === 'workday') && ((mIn1 !== null && mExpIn1 !== null && mIn1 > mExpIn1) || (mIn2 !== null && mExpIn2 !== null && mIn2 > mExpIn2));
 
+        const notesLower = (entry.notes || '').toLowerCase();
+        const justificationNotesLower = (entry.justificationNotes || '').toLowerCase();
+        const isFaltaAlert = notesLower.includes('falta') || justificationNotesLower.includes('falta') || 
+                             (entry.type === 'absent' && !entry.justified);
+
         const card = document.createElement('div');
-        card.className = `cal-card is-${entry.type}`;
+        card.className = `cal-card is-${entry.type}${isFaltaAlert ? ' has-alert' : ''}`;
         card.onclick = () => openDayEditModal(dateKey);
+
+        const visibleNotes = entry.justificationNotes || entry.notes;
 
         card.innerHTML = `
           <div class="cal-day-number">
@@ -1841,7 +2312,7 @@
           <div class="cal-hours-badge">
             ${workedMin > 0 ? formatMinutesToHM(workedMin).replace('+', '') : ''}
             ${entry.justified ? `<div style="font-size: 0.72rem; color: var(--accent-green);">✅ ${entry.justificationReason || 'Justificado'}</div>` : (isLate ? `<div style="font-size: 0.72rem; color: var(--accent-red);">⚠️ Atrasado</div>` : '')}
-            ${entry.notes ? `<div style="font-size: 0.72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${entry.notes}</div>` : ''}
+            ${visibleNotes ? `<div style="font-size: 0.72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${visibleNotes}</div>` : ''}
           </div>
         `;
         calBody.appendChild(card);
