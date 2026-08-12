@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Horário & Banco de Horas</title>
+  <!-- EmailJS Integration -->
+  <!--
+    Para ativar o envio real de e-mails de recuperação de senha:
+    1. Crie uma conta em https://www.emailjs.com
+    2. Substitua os 3 valores "YOUR_..." abaixo pelos seus IDs reais.
+    Enquanto os valores não forem substituídos, o app detecta isso automaticamente
+    e mostra o link de recuperação diretamente na tela em vez de fingir que enviou um e-mail.
+  -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script type="text/javascript">
+    const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
+    const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
+    const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+
+    function isEmailRecoveryConfigured() {
+      return EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY" &&
+             EMAILJS_SERVICE_ID !== "YOUR_SERVICE_ID" &&
+             EMAILJS_TEMPLATE_ID !== "YOUR_TEMPLATE_ID";
+    }
+
+    (function(){
+      if (isEmailRecoveryConfigured()) {
+        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Theme Selection Modal -->
+  <div class="theme-modal-backdrop" id="themeModal">
+    <div class="theme-modal-content">
+      <h2 class="theme-modal-title">Inicialização do Sistema</h2>
+      <p class="theme-modal-subtitle">Selecione o ambiente de trabalho preferido para sua sessão.</p>
+      <div class="theme-options">
+        
+        <div class="theme-card-wrapper dark-opt" onclick="selectInitialTheme('dark')">
+          <div class="theme-card">
+            <div class="theme-icon-container">🌌</div>
+            <div class="theme-label">Escuro</div>
+          </div>
+        </div>
+
+        <div class="theme-card-wrapper light-opt" onclick="selectInitialTheme('light')">
+          <div class="theme-card">
+            <div class="theme-icon-container">☀️</div>
+            <div class="theme-label">Claro</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Register Screen Overlay -->
+  <div class="lock-screen-backdrop" id="registerScreen" style="display: none; opacity: 0;">
+    <div class="google-card" id="registerCard">
+      <div class="google-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span>Controle de Horário</span>
+      </div>
+      <h2 class="google-title">Criar sua Conta</h2>
+      <p class="google-subtitle">Insira um e-mail e uma senha forte</p>
+
+      <form onsubmit="registerUser(event)">
+        <div class="google-input-group">
+          <input type="email" id="regEmailInput" class="google-input" placeholder="E-mail ou telefone" required autocomplete="username">
+        </div>
+        <div class="google-input-group" style="margin-bottom: 8px;">
+          <input type="password" id="regPassInput" class="google-input" placeholder="Senha" required maxlength="16" autocomplete="new-password">
+        </div>
+        <div class="google-input-group">
+          <input type="password" id="regConfirmPassInput" class="google-input" placeholder="Confirmar" required maxlength="16" autocomplete="new-password">
+        </div>
+        
+        <div style="font-size: 0.75rem; color: var(--text-muted); text-align: left; margin-bottom: 16px;">
+          🔒 Mín: 1 letra maiúscula e 1 caractere especial.
+        </div>
+
+        <div class="lock-error" id="regErrorMsg" style="text-align: left;"></div>
+
+        <div class="google-actions">
+          <button type="button" class="google-btn google-btn-secondary" onclick="document.getElementById('registerScreen').style.display='none'; showLoginScreen();">Faça login em vez disso</button>
+          <button type="submit" class="google-btn">Próxima</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    <!-- Recovery Screen Overlay -->
+    <div class="lock-screen-backdrop" id="recoveryScreen" style="display: none; opacity: 0;">
+      <div class="google-card" id="recoveryCard">
+        <div class="google-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Controle de Horário</span>
+        </div>
+        <h2 class="google-title">Recuperação de Senha</h2>
+        <p class="google-subtitle">Digite seu e-mail para receber o link</p>
+  
+        <form onsubmit="sendRecoveryEmail(event)">
+          <div class="google-input-group">
+            <input type="email" id="recoveryEmailInput" class="google-input" placeholder="E-mail cadastrado" required autocomplete="username">
+          </div>
+          
+          <div class="lock-error" id="recoveryErrorMsg" style="text-align: left;">
+            ❌ E-mail incorreto.
+          </div>
+  
+          <div class="google-actions">
+            <button type="button" class="google-btn google-btn-secondary" onclick="document.getElementById('recoveryScreen').style.display='none'; showLoginScreen();">Voltar</button>
+            <button type="submit" class="google-btn">Enviar Link</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  
+    <!-- Reset Password Overlay -->
+    <div class="lock-screen-backdrop" id="resetPasswordScreen" style="display: none; opacity: 0;">
+      <div class="google-card" id="resetPasswordCard">
+        <div class="google-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Controle de Horário</span>
+        </div>
+        <h2 class="google-title">Nova Senha</h2>
+        <p class="google-subtitle">Crie uma nova senha de acesso</p>
+  
+        <form onsubmit="resetPassword(event)">
+          <div class="google-input-group" style="margin-bottom: 8px;">
+            <input type="password" id="resetPassInput" class="google-input" placeholder="Nova Senha" required maxlength="16" autocomplete="new-password">
+          </div>
+          <div class="google-input-group">
+            <input type="password" id="resetConfirmPassInput" class="google-input" placeholder="Confirmar Nova Senha" required maxlength="16" autocomplete="new-password">
+          </div>
+          
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-align: left; margin-bottom: 16px;">
+            🛡️ Mín: 1 letra maiúscula e 1 caractere especial.
+          </div>
+
+          <div class="lock-error" id="resetErrorMsg" style="text-align: left;">
+            ❌ As senhas não coincidem.
+          </div>
+  
+          <div class="google-actions">
+            <button type="button" class="google-btn google-btn-secondary" onclick="window.location.href = window.location.pathname;">Cancelar</button>
+            <button type="submit" class="google-btn">Salvar Nova Senha</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Lock Screen Overlay -->
+    <div class="lock-screen-backdrop" id="lockScreen" style="display: none;">
+    <div class="google-card" id="lockCard">
+      <div class="google-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span>Controle de Horário</span>
+      </div>
+      <h2 class="google-title">Fazer login</h2>
+      <p class="google-subtitle">Use sua Conta do Sistema</p>
+
+      <form onsubmit="unlockApp(event)">
+        <div class="google-input-group" id="loginEmailGroup">
+          <input type="email" id="unlockEmailInput" class="google-input" placeholder="E-mail ou telefone" autocomplete="username">
+        </div>
+        <div class="google-input-group" style="margin-bottom: 8px;">
+          <input type="password" id="unlockPassInput" class="google-input" placeholder="Digite sua senha" autofocus maxlength="16" autocomplete="current-password">
+        </div>
+        
+        <div class="google-checkbox-group" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+          <div>
+            <input type="checkbox" id="rememberMeCheckbox">
+            <label for="rememberMeCheckbox">Lembrar de mim</label>
+          </div>
+          <a href="#" onclick="showRecoveryScreen()" style="color: var(--accent-blue); font-size: 0.85rem; text-decoration: none; font-weight: 600;">Esqueceu a senha?</a>
+        </div>
+
+        <div class="lock-error" id="lockErrorMsg" style="text-align: left;">
+          ⚠️ Credenciais incorretas! Tente novamente.
+        </div>
+
+        <div class="google-actions">
+          <button type="button" class="google-btn google-btn-secondary" onclick="document.getElementById('lockScreen').style.display='none'; document.getElementById('registerScreen').style.opacity='1'; document.getElementById('registerScreen').style.display='flex';">Criar conta</button>
+          <button type="submit" class="google-btn">Próxima</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Application Container -->
+  <div class="container app-locked" id="appContainer">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+      <a href="#" class="nav-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span>Controle de Horário</span>
+      </a>
+
+      <div class="nav-right-tools">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn">
+          ☀️ Modo Claro
+        </button>
+
+        <div class="nav-links">
+          <button class="nav-btn" onclick="openWelcomeLetter()">
+            ✉️ Apresentação
+          </button>
+          <button class="nav-btn" style="color: var(--accent-red);" onclick="confirmExit()">
+            🚪 Sair
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Header -->
+    <header class="app-header">
+      <div class="header-info">
+        <div class="badge-bar">
+          <span class="badge badge-period">📅 2026 - 2030</span>
+          <span class="badge badge-schedule">⏰ Seg-Qui: 07:00 - 17:00 | Sex: 07:00 - 16:00 | Almoço: 11:30 - 12:30</span>
+          <span class="badge badge-vacation">🌴 Férias: 21/Set a 27/Set</span>
+        </div>
+        <h1 id="monthTitleDisplay">Agosto 2026</h1>
+        <p>Jornada diária e almoço já pré-preenchidos por padrão para máxima facilidade.</p>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-secondary" onclick="openSettingsModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          Personalizar & Senha
+        </button>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="toolbar-card">
+      <div class="period-controls">
+        <div class="control-group">
+          <label class="control-label" for="yearSelect">Ano:</label>
+          <select id="yearSelect" onchange="onPeriodChange()">
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="monthSelect">Mês:</label>
+          <select id="monthSelect" onchange="onPeriodChange()">
+            <option value="0">Janeiro</option>
+            <option value="1">Fevereiro</option>
+            <option value="2">Março</option>
+            <option value="3">Abril</option>
+            <option value="4">Maio</option>
+            <option value="5">Junho</option>
+            <option value="6">Julho</option>
+            <option value="7" selected>Agosto</option>
+            <option value="8">Setembro</option>
+            <option value="9">Outubro</option>
+            <option value="10">Novembro</option>
+            <option value="11">Dezembro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-primary" onclick="autoFillCurrentMonth()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+          Redefinir Mês Padrão
+        </button>
+
+        <button class="btn btn-secondary" onclick="exportCSV()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          CSV / Excel
+        </button>
+
+        <button class="btn btn-secondary" onclick="window.print()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          Imprimir / PDF
+        </button>
+
+        <div class="view-switch">
+          <button id="btnViewTable" class="view-btn active" onclick="switchView('table')">Tabela</button>
+          <button id="btnViewCalendar" class="view-btn" onclick="switchView('calendar')">Calendário</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Summary Metrics -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-weekly">
+        <div class="kpi-title">Carga Horária Semanal</div>
+        <div class="kpi-value" id="kpiWeeklyTarget">44h 00m</div>
+        <div class="kpi-subtitle">Meta semanal regular (Seg-Sex)</div>
+      </div>
+
+      <div class="kpi-card kpi-expected">
+        <div class="kpi-title">Horas Previstas Mês</div>
+        <div class="kpi-value" id="kpiExpected">0h 00m</div>
+        <div class="kpi-subtitle" id="kpiWorkdaysCount">0 dias úteis no mês</div>
+      </div>
+
+      <div class="kpi-card kpi-worked">
+        <div class="kpi-title">Horas Trabalhadas Mês</div>
+        <div class="kpi-value" id="kpiWorked">0h 00m</div>
+        <div class="kpi-subtitle" id="kpiWorkedDaysCount">0 dias registrados</div>
+      </div>
+
+      <div class="kpi-card kpi-balance">
+        <div class="kpi-title">Saldo do Mês</div>
+        <div class="kpi-value" id="kpiBalance">0h 00m</div>
+        <div class="kpi-subtitle" id="kpiBalanceStatus">Sem saldo residual</div>
+      </div>
+
+      <div class="kpi-card kpi-tardiness" style="position: relative; overflow: hidden;">
+        <div style="content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--accent-red);"></div>
+        <div class="kpi-title">Atrasos & Faltas</div>
+        <div class="kpi-value" id="kpiTardiness" style="color: var(--accent-red);">0</div>
+        <div class="kpi-subtitle" id="kpiJustifiedStatus">0 Justificados</div>
+      </div>
+
+      <div class="kpi-card kpi-vacation">
+        <div class="kpi-title">Férias & Descansos</div>
+        <div class="kpi-value" id="kpiSpecialDays">0 Dias</div>
+        <div class="kpi-subtitle" id="kpiSpecialDetails">Sábados, domingos e férias</div>
+      </div>
+    </div>
+
+    <!-- Timesheet Table View -->
+    <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: rgba(59, 130, 246, 0.08); border: 1px solid var(--border-color); border-bottom: none; border-radius: var(--radius-md) var(--radius-md) 0 0; margin-bottom: -1px;">
+      <span style="display: flex; align-items: center; gap: 8px; font-weight: 600;">
+        💡 <strong>Rolagem por Cantos:</strong> Encoste o mouse nas extremidades (direita/esquerda) para rolar. No centro e ao subir/descer, a visão fica 100% fixa!
+      </span>
+      <span style="font-weight: 700; color: var(--accent-cyan); font-size: 0.78rem; text-transform: uppercase;">🔒 Visão Fixa no Centro</span>
+    </div>
+    <div id="viewTable" class="table-container" style="border-top-left-radius: 0; border-top-right-radius: 0; scroll-behavior: smooth;">
+      <table class="timesheet">
+        <thead>
+          <tr>
+            <th>Dia</th>
+            <th>Data</th>
+            <th>Dia da Semana</th>
+            <th>Tipo de Dia</th>
+            <th>Entrada 1</th>
+            <th>Saída 1 (Almoço)</th>
+            <th>Entrada 2</th>
+            <th>Saída 2</th>
+            <th>Trabalhadas</th>
+            <th>Previstas</th>
+            <th>Saldo</th>
+            <th>Justificativa / Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="timesheetBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Calendar View -->
+    <div id="viewCalendar" style="display: none;">
+      <div class="calendar-grid">
+        <div class="cal-day-header">Dom</div>
+        <div class="cal-day-header">Seg</div>
+        <div class="cal-day-header">Ter</div>
+        <div class="cal-day-header">Qua</div>
+        <div class="cal-day-header">Qui</div>
+        <div class="cal-day-header">Sex</div>
+        <div class="cal-day-header">Sáb</div>
+      </div>
+      <div class="calendar-grid" id="calendarBody"></div>
+    </div>
+
+    <!-- Fechamento do Mês Card -->
+    <div class="month-closing-card recurso-luz">
+      <div class="closing-header">
+        <h2>
+          <span>🏁 Resumo de Fechamento do Mês:</span>
+          <span id="closingMonthName" style="color: var(--accent-blue);">Agosto 2026</span>
+        </h2>
+        <span class="badge badge-period" id="closingStatusBadge">Mês Atual</span>
+      </div>
+
+      <div class="closing-grid">
+        <div class="closing-stat-box">
+          <div class="closing-stat-title">Horas Trabalhadas no Mês</div>
+          <div class="closing-stat-number" id="closingWorkedTotal" style="color: var(--accent-blue);">0h 00m</div>
+        </div>
+
+        <div class="closing-stat-box">
+          <div class="closing-stat-title">Horas Previstas no Mês</div>
+          <div class="closing-stat-number" id="closingExpectedTotal" style="color: var(--accent-indigo);">0h 00m</div>
+        </div>
+
+        <div class="closing-stat-box">
+          <div class="closing-stat-title">Saldo Final do Banco de Horas</div>
+          <div class="closing-stat-number" id="closingBalanceTotal">0h 00m</div>
+        </div>
+
+        <div class="closing-stat-box">
+          <div class="closing-stat-title">Total de Dias Úteis Trabalhados</div>
+          <div class="closing-stat-number" id="closingDaysWorked" style="color: var(--accent-green);">0 Dias</div>
+        </div>
+      </div>
+
+      <div style="font-size: 0.9rem; color: var(--text-muted); text-align: center; border-top: 1px dashed var(--border-color); padding-top: 14px;">
+        🔒 Protegido com Criptografia SHA-256 e salvamento local.
+      </div>
+    </div>
+
+    <!-- Alertas de Pendências Card -->
+    <div id="anomaliesBottomCard" class="recurso-luz" style="display: none; --luz-bg: var(--bg-card); --luz-color-1: var(--accent-red); --luz-color-2: var(--accent-amber); padding: 24px; margin-top: 20px; margin-bottom: 40px; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.15);">
+      <h2 style="font-family: 'Outfit'; font-size: 1.5rem; color: var(--accent-red); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        ⚠️ Notificações de Atrasos e Faltas
+      </h2>
+      <p style="color: var(--text-main); margin-bottom: 20px; font-size: 0.95rem;">Foram identificadas pendências não justificadas neste mês. Por favor, regularize clicando em "Justificar" na tabela acima.</p>
+      <ul id="anomaliesBottomList" style="list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin: 0; padding: 0;">
+      </ul>
+    </div>
+  </div>
+
+  <!-- Welcome Letter Modal -->
+  <div class="modal-backdrop" id="welcomeLetterModal">
+    <div class="letter-modal recurso-luz">
+      <div class="letter-header">
+        <h2>✉️ Carta de Apresentação</h2>
+      </div>
+
+      <div class="letter-body">
+        <p>Olá! Seja muito bem-vindo ao seu <strong>Controle de Horário & Banco de Horas</strong>!</p>
+        <p>Esta aplicação já vem com todos os horários de entrada, almoço e saída <strong>pré-preenchidos por padrão</strong> para sua total comodidade!</p>
+        
+        <div class="letter-highlight-box">
+          <strong>📌 Horários Pré-carregados Automáticos:</strong><br>
+          • <strong>Segunda a Quinta:</strong> 07:00 às 11:30 | 12:30 às 17:00 (9h/dia).<br>
+          • <strong>Sexta-feira:</strong> 07:00 às 11:30 | 12:30 às 16:00 (8h/dia).<br>
+          • <strong>Almoço:</strong> 11:30 às 12:30 (1 hora de intervalo).<br>
+          • <strong>Férias Pré-carregadas:</strong> Semana de <strong>21 a 27 de Setembro de 2026</strong> marcada como Férias, retornando dia 28/Set!
+        </div>
+      </div>
+
+      <div class="letter-footer">
+        <label style="font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; cursor: pointer;">
+          <input type="checkbox" id="dontShowWelcomeAgain" onchange="toggleWelcomePersistence(this.checked)"> Não mostrar ao abrir
+        </label>
+        <button class="btn btn-primary" onclick="closeWelcomeLetter()">
+          🚀 Iniciar Minha Jornada
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Farewell Letter Modal -->
+  <div class="modal-backdrop" id="farewellLetterModal">
+    <div class="letter-modal recurso-luz" style="--luz-color-1: var(--accent-green); --luz-color-2: var(--accent-cyan);">
+      <div class="letter-header">
+        <h2 style="background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+          ✨ Agradecimento & Despedida
+        </h2>
+      </div>
+
+      <div class="letter-body">
+        <p>Muito obrigado por utilizar o <strong>Controle de Horário</strong>!</p>
+        <p>Seus registros do mês estão totalmente seguros e criptografados. Desejamos um ótimo descanso e muito sucesso!</p>
+
+        <div class="letter-highlight-box" style="border-left-color: var(--accent-green); background: rgba(16, 185, 129, 0.1);">
+          <strong>📊 Resumo da sua Sessão Atual:</strong><br>
+          • Mês Selecionado: <span id="farewellMonth">Agosto 2026</span><br>
+          • Horas Trabalhadas: <strong id="farewellWorked" style="color: var(--accent-green);">0h 00m</strong><br>
+          • Saldo do Banco: <strong id="farewellBalance">0h 00m</strong>
+        </div>
+
+        <div id="farewellAnomaliesBox" class="letter-highlight-box" style="border-left-color: var(--accent-red); background: rgba(239, 68, 68, 0.1); margin-top: 12px; display: none;">
+          <strong style="color: var(--accent-red);">⚠️ Atenção: Ocorrências Pendentes no Mês:</strong>
+          <ul id="farewellAnomaliesList" style="margin: 8px 0 0 20px; font-size: 0.9rem; color: var(--accent-red);">
+          </ul>
+        </div>
+      </div>
+
+      <div class="letter-footer">
+        <a href="index.html" class="btn btn-secondary">🏠 Ir para Cronograma</a>
+        <button class="btn btn-success" onclick="closeFarewellLetter()">😊 Concluir & Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day Edit Modal -->
+  <div class="modal-backdrop" id="dayEditModal">
+    <div class="modal-box recurso-luz" style="width: 90%; max-width: 520px; padding: 26px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 id="modalDateTitle" style="font-family: 'Outfit'; font-size: 1.4rem;">Editar Dia</h2>
+        <button onclick="closeDayEditModal()" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+      </div>
+
+      <form id="dayEditForm" onsubmit="saveDayEdit(event)">
+        <input type="hidden" id="editDateKey">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+          <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Tipo de Dia</label>
+            <select id="editDayType">
+              <option value="workday">Dia Útil (Trabalho)</option>
+              <option value="weekend">Final de Semana (Sábado/Domingo)</option>
+              <option value="vacation">Férias 🌴</option>
+              <option value="holiday">Feriado 🇧🇷</option>
+              <option value="absent">Atestado / Folga 💊</option>
+            </select>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Entrada 1</label>
+            <input type="time" id="editIn1">
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Saída 1 (Almoço)</label>
+            <input type="time" id="editOut1">
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Entrada 2</label>
+            <input type="time" id="editIn2">
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Saída 2</label>
+            <input type="time" id="editOut2">
+          </div>
+
+          <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Observação / Nota Geral</label>
+            <input type="text" id="editNotes" placeholder="Ex: Projeto Especial, Treinamento...">
+          </div>
+
+          <!-- Seção de Justificativa de Falta ou Atraso -->
+          <div style="grid-column: span 2; padding: 16px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); margin-top: 4px;">
+            <label style="font-size: 0.9rem; font-weight: 700; color: var(--accent-red); display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+              <input type="checkbox" id="editJustified" style="width: 18px; height: 18px;" onchange="toggleJustifyFields(this.checked)">
+              📝 Declarar Justificativa de Falta ou Atraso
+            </label>
+
+            <div id="justifyFieldsContainer" style="display: none; margin-top: 14px; grid-template-columns: 1fr; gap: 12px;">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Motivo da Justificativa</label>
+                <select id="editJustificationReason">
+                  <option value="Saída Antecipada">🏃 Saída Antecipada / Meio Período</option>
+                  <option value="Jornada Incompleta">⏱️ Jornada Incompleta / Poucas horas trabalhadas</option>
+                  <option value="Saída por Saúde">🏥 Saída por Saúde / Consulta Médica</option>
+                  <option value="Atestado Médico">🏥 Atestado Médico Integral</option>
+                  <option value="Serviço Externo">💼 Serviço Externo / Reunião</option>
+                  <option value="Trânsito / Transporte">🚗 Trânsito / Problema no Transporte</option>
+                  <option value="Problema Pessoal">🏠 Problema Pessoal / Familiar</option>
+                  <option value="Erro no Ponto">⏰ Esquecimento / Ajuste no Ponto</option>
+                  <option value="Outro Motivo">📝 Outro Motivo</option>
+                </select>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Detalhes da Justificativa</label>
+                <input type="text" id="editJustificationNotes" placeholder="Ex: Atestado médico entregue ao RH / Trânsito intenso devido à chuva">
+              </div>
+
+              <div>
+                <label style="font-size: 0.84rem; font-weight: 700; color: var(--accent-green); display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+                  <input type="checkbox" id="editAllowAbatement" style="width: 16px; height: 16px;">
+                  ✨ Abonar horas deste dia (zerar déficit no banco de horas)
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-outline" onclick="closeDayEditModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & Password Redefinition Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box recurso-luz" style="width: 90%; max-width: 580px; padding: 26px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="font-family: 'Outfit'; font-size: 1.4rem;">Personalização & Senha</h2>
+        <button onclick="closeSettingsModal()" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+        <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Tema Visual</label>
+          <select id="themeSelect" onchange="applyTheme(this.value)">
+            <option value="dark">Escuro Moderno (Dark Glass)</option>
+            <option value="light">Claro Limpo (Modern Light)</option>
+          </select>
+        </div>
+
+        <div style="grid-column: span 2; margin-top: 10px; padding: 14px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: var(--radius-md);">
+          <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; color: var(--accent-blue);">🔑 Redefinir Senha de Acesso (Criptografada SHA-256)</h3>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Nova Senha</label>
+              <input type="password" id="newPasswordInput" placeholder="Digite a nova senha">
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Confirmar Nova Senha</label>
+              <input type="password" id="confirmPasswordInput" placeholder="Confirme a nova senha">
+            </div>
+          </div>
+        </div>
+
+        <div style="grid-column: span 2; margin-top: 10px;">
+          <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 6px;">Horários Padrão para Preenchimento</h3>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Seg a Qui (Entrada)</label>
+          <input type="time" id="settingMonThuIn" value="07:00">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Seg a Qui (Saída)</label>
+          <input type="time" id="settingMonThuOut" value="17:00">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Sexta-Feira (Entrada)</label>
+          <input type="time" id="settingFriIn" value="07:00">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Sexta-Feira (Saída)</label>
+          <input type="time" id="settingFriOut" value="16:00">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Almoço (Início)</label>
+          <input type="time" id="settingLunchStart" value="11:30">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Almoço (Fim)</label>
+          <input type="time" id="settingLunchEnd" value="12:30">
+        </div>
+
+        <div style="grid-column: span 2; margin-top: 10px;">
+          <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 6px;">Período de Férias</h3>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Início</label>
+          <input type="date" id="settingVacationStart" value="2026-09-21">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Fim</label>
+          <input type="date" id="settingVacationEnd" value="2026-09-27">
+        </div>
+
+        <div style="grid-column: span 2; margin-top: 10px;">
+          <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 6px;">Cores de Destaque</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <input type="color" id="colorWeekend" value="#8b5cf6" onchange="updateCustomColors()">
+              <label for="colorWeekend" style="font-size: 0.8rem;">Final de Semana</label>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <input type="color" id="colorVacation" value="#10b981" onchange="updateCustomColors()">
+              <label for="colorVacation" style="font-size: 0.8rem;">Férias</label>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <input type="color" id="colorHoliday" value="#f59e0b" onchange="updateCustomColors()">
+              <label for="colorHoliday" style="font-size: 0.8rem;">Feriados</label>
+            </div>
+          </div>
+        </div>
+
+        <div style="grid-column: span 2; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border-color);">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="exportBackupJSON()" style="flex: 1;">📥 Backup JSON</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()" style="flex: 1;">📤 Importar JSON</button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importBackupJSON(event)">
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="btn btn-outline" style="color: var(--accent-red);" onclick="resetAllData()">Resetar Dados</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

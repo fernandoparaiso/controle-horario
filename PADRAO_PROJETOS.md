@@ -1,4 +1,4 @@
-# 📐 Padrão de Arquitetura, Design e UX/UI para Projetos Web
+﻿# 📐 Padrão de Arquitetura, Design e UX/UI para Projetos Web
 
 Este documento define as diretrizes padrão de **Design, Navegação, Validação Visual e Arquitetura de Software** estabelecidas no desenvolvimento das aplicações web (como o **Controle de Horário**). 
 
@@ -14,11 +14,11 @@ Todas as páginas devem utilizar variáveis CSS (`:root`) com suporte nativo a *
 ```css
 :root {
   /* Fundo e Superfícies Glassmorphism */
-  --bg-main: #090d16;
-  --bg-card: #151d2a;
-  --bg-card-hover: #1e293b;
-  --bg-header: #111827;
-  --border-color: rgba(255, 255, 255, 0.08);
+  --bg-main: #0f172a;
+  --bg-card: #1e293b;
+  --bg-card-hover: #334155;
+  --bg-header: #0f172a;
+  --border-color: rgba(255, 255, 255, 0.12);
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
   
@@ -30,6 +30,7 @@ Todas as páginas devem utilizar variáveis CSS (`:root`) com suporte nativo a *
   --accent-amber: #f59e0b;
   --accent-red: #ef4444;
   --accent-purple: #8b5cf6;
+  --accent-pink: #ec4899;
 
   /* Bordas e Sombras */
   --radius-sm: 8px;
@@ -38,6 +39,11 @@ Todas as páginas devem utilizar variáveis CSS (`:root`) com suporte nativo a *
   --shadow-main: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 ```
+
+> Nota: esta é a paleta efetivamente usada nas aplicações atuais (baseada em Tailwind Slate).
+> Se o objetivo for adotar a paleta "Glassmorphism" mais escura descrita em versões anteriores
+> deste documento (`--bg-main: #090d16`), ajuste o `index.html` do projeto de referência para
+> que ambos fiquem sincronizados — hoje o código e este documento devem apontar para os mesmos valores.
 
 ### 1.2 Tipografia Modernizada
 - **Títulos e Destaques**: Fonte `Outfit` (Google Fonts), com pesos 700 a 900.
