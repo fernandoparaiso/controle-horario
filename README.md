@@ -30,8 +30,10 @@ Por ser uma aplicação **Single Page Application (SPA)** focada em client-side,
    # No Windows
    start index.html
    ```
-3. A senha padrão de primeiro acesso é **`1234`** *(é altamente recomendado alterar no primeiro uso, clicando no botão "Personalizar & Senha" no cabeçalho)*.
-
+3. **Primeiro Acesso (Cadastro Obrigatório):** Ao abrir a aplicação pela primeira vez e selecionar o tema, você será direcionado para uma tela de **Cadastro Inicial**. 
+   - *Nota:* A senha padrão antiga do sistema era `1234`, mas por questões de segurança, agora é exigido o cadastro de um E-mail e uma **Senha Forte**.
+   - A sua nova senha forte deve obrigatoriamente conter pelo menos **1 letra maiúscula** e **1 caractere especial** (ex: `!@#$&*.,;`).
+4. Nos próximos acessos, o sistema solicitará o e-mail cadastrado e a nova senha forte para desbloquear a interface.
 ## 🛠️ Tecnologias Envolvidas
 
 * **HTML5 Semântico**: Estruturação acessível.
